@@ -1,16 +1,25 @@
-# React + Vite
+# Comercializadora Andina
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Panel administrativo construido con React y Vite.
 
-Currently, two official plugins are available:
+## Desarrollo local
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+Comandos de validación:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm run build
+npm run lint
+```
 
-## Expanding the ESLint configuration
+## Datos de demostración
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Los valores de indicadores, productos, pedidos, ventas y perfil inicial están centralizados en `src/data/mockData.js`. Las páginas consumen estos objetos y listas para presentar las tarjetas y tablas; todavía no hay conexión a una API ni a una base de datos.
+
+Al integrar el backend, se puede sustituir esta fuente de datos por respuestas de la API conservando el formato que usan `MetricCard`, las tablas y los gráficos.
+
+La edición del perfil solo se mantiene en memoria durante la sesión. El cambio de contraseña está deshabilitado: debe implementarse mediante un servicio de autenticación en el backend y nunca guardarse en el navegador.
