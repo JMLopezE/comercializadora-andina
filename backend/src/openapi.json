@@ -1,0 +1,77 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API REST Comercializadora Andina",
+    "version": "1.0.0",
+    "description": "API académica para gestionar productos, pedidos, clientes e inventario. Las operaciones de escritura requieren un token Bearer obtenido en /api/auth/login."
+  },
+  "servers": [{ "url": "http://localhost:3000", "description": "Servidor local" }],
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" } },
+    "schemas": {
+      "Error": { "type": "object", "properties": { "error": { "type": "boolean", "example": true }, "mensaje": { "type": "string", "example": "Descripción del error" } } },
+      "Producto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "nombre": { "type": "string", "example": "Cuaderno universitario 100 hojas" },
+          "categoria_id": { "type": "integer", "example": 2 },
+          "precio": { "type": "number", "example": 12500 },
+          "existencias": { "type": "integer", "example": 48 },
+          "nivel_minimo": { "type": "integer", "example": 10 }
+        }
+      },
+      "ItemPedido": {
+        "type": "object",
+        "required": ["producto_id", "cantidad"],
+        "properties": { "producto_id": { "type": "integer", "example": 1 }, "cantidad": { "type": "integer", "example": 2 } }
+      }
+    },
+    "responses": {
+      "Error400": { "description": "Datos inválidos", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Error401": { "description": "Sesión ausente o inválida", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Error404": { "description": "Recurso no encontrado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    }
+  },
+  "paths": {
+    "/api/health": { "get": { "summary": "Comprobar API y base de datos", "responses": { "200": { "description": "Servicio disponible" }, "503": { "description": "Base de datos no disponible" } } } },
+    "/api/auth/login": {
+      "post": {
+        "summary": "Iniciar sesión",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["correo", "contrasena"], "properties": { "correo": { "type": "string", "example": "admin@andina.com" }, "contrasena": { "type": "string", "example": "andina2026" } } } } } },
+        "responses": { "200": { "description": "Token JWT y datos del usuario" }, "401": { "$ref": "#/components/responses/Error401" } }
+      }
+    },
+    "/api/auth/perfil": {
+      "get": { "summary": "Consultar perfil autenticado", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Perfil" }, "401": { "$ref": "#/components/responses/Error401" } } },
+      "put": { "summary": "Actualizar nombre y correo", "security": [{ "bearerAuth": [] }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "properties": { "nombre": { "type": "string" }, "correo": { "type": "string" } } } } } }, "responses": { "200": { "description": "Perfil actualizado" }, "400": { "$ref": "#/components/responses/Error400" } } }
+    },
+    "/api/productos": {
+      "get": { "summary": "Listar productos con su categoría", "parameters": [{ "name": "q", "in": "query", "schema": { "type": "string" }, "description": "Filtra por producto o categoría" }], "responses": { "200": { "description": "Catálogo" } } },
+      "post": { "summary": "Crear producto", "security": [{ "bearerAuth": [] }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Producto" } } } }, "responses": { "201": { "description": "Producto creado" }, "400": { "$ref": "#/components/responses/Error400" }, "401": { "$ref": "#/components/responses/Error401" } } }
+    },
+    "/api/productos/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "get": { "summary": "Consultar un producto", "responses": { "200": { "description": "Producto" }, "404": { "$ref": "#/components/responses/Error404" } } },
+      "put": { "summary": "Actualizar un producto", "security": [{ "bearerAuth": [] }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Producto" } } } }, "responses": { "200": { "description": "Producto actualizado" }, "404": { "$ref": "#/components/responses/Error404" } } },
+      "delete": { "summary": "Desactivar un producto sin borrar su historial", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Producto desactivado" }, "404": { "$ref": "#/components/responses/Error404" } } }
+    },
+    "/api/categorias": { "get": { "summary": "Listar categorías", "responses": { "200": { "description": "Categorías" } } } },
+    "/api/clientes": {
+      "get": { "summary": "Listar clientes", "responses": { "200": { "description": "Clientes" } } },
+      "post": { "summary": "Crear cliente", "security": [{ "bearerAuth": [] }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["nombre"], "properties": { "nombre": { "type": "string" }, "telefono": { "type": "string" }, "correo": { "type": "string" }, "direccion": { "type": "string" } } } } } }, "responses": { "201": { "description": "Cliente creado" }, "400": { "$ref": "#/components/responses/Error400" } } }
+    },
+    "/api/pedidos": {
+      "get": { "summary": "Listar pedidos con su cliente", "responses": { "200": { "description": "Pedidos" } } },
+      "post": { "summary": "Crear pedido y descontar existencias", "security": [{ "bearerAuth": [] }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["cliente_id", "items"], "properties": { "cliente_id": { "type": "integer", "example": 1 }, "items": { "type": "array", "items": { "$ref": "#/components/schemas/ItemPedido" } } } } } } }, "responses": { "201": { "description": "Pedido creado" }, "400": { "$ref": "#/components/responses/Error400" }, "409": { "description": "Stock insuficiente" } } }
+    },
+    "/api/pedidos/{id}": { "get": { "summary": "Consultar pedido y detalle", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "Pedido con detalle" }, "404": { "$ref": "#/components/responses/Error404" } } } },
+    "/api/pedidos/{id}/estado": { "put": { "summary": "Actualizar estado; al cancelar reintegra existencias", "security": [{ "bearerAuth": [] }], "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "properties": { "estado": { "type": "string", "enum": ["recibido", "en_preparacion", "despachado", "entregado", "cancelado"] } } } } } }, "responses": { "200": { "description": "Estado actualizado" }, "404": { "$ref": "#/components/responses/Error404" } } } },
+    "/api/inventario/alertas": { "get": { "summary": "Listar productos en o por debajo del nivel mínimo", "responses": { "200": { "description": "Alertas de inventario" } } } },
+    "/api/inventario/movimientos": {
+      "get": { "summary": "Consultar trazabilidad de inventario", "security": [{ "bearerAuth": [] }], "responses": { "200": { "description": "Movimientos" }, "401": { "$ref": "#/components/responses/Error401" } } },
+      "post": { "summary": "Registrar entrada o salida y actualizar existencias", "security": [{ "bearerAuth": [] }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["producto_id", "tipo", "cantidad"], "properties": { "producto_id": { "type": "integer", "example": 1 }, "tipo": { "type": "string", "enum": ["entrada", "salida"] }, "cantidad": { "type": "integer", "example": 5 }, "motivo": { "type": "string", "example": "Compra a proveedor" } } } } } }, "responses": { "201": { "description": "Movimiento registrado" }, "409": { "description": "Stock insuficiente" } } }
+    },
+    "/api/reportes/resumen": { "get": { "summary": "Calcular indicadores, ventas diarias y ventas por categoría", "parameters": [{ "name": "desde", "in": "query", "schema": { "type": "string", "format": "date" } }, { "name": "hasta", "in": "query", "schema": { "type": "string", "format": "date" } }], "responses": { "200": { "description": "Resumen comercial" }, "400": { "$ref": "#/components/responses/Error400" } } } }
+  }
+}
