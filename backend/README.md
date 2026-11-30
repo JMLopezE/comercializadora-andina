@@ -1,0 +1,138 @@
+# Backend — Comercializadora Andina
+
+API REST desarrollada con Node.js, Express y MySQL para gestionar autenticación, productos, clientes, pedidos, inventario y reportes de Comercializadora Andina S.A.S.
+
+## Tecnologías
+
+- Node.js y Express.
+- MySQL y mysql2/promise.
+- JSON Web Token para autenticación.
+- bcrypt para contraseñas cifradas.
+- Swagger UI y OpenAPI 3 para documentación.
+- CORS y dotenv para configuración y seguridad básica.
+
+## Requisitos
+
+- Node.js 20 o superior.
+- MySQL 8 o superior.
+- Un cliente de MySQL para ejecutar `schema.sql`.
+
+## Instalación
+
+Desde esta carpeta:
+
+```bash
+npm install
+Copy-Item .env.example .env
+```
+
+Edita `.env` con tu configuración local:
+
+```env
+PORT=3000
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=TU_CLAVE_MYSQL
+DB_NAME=andina_db
+JWT_SECRET=TU_CLAVE_SECRETA
+CORS_ORIGIN=http://localhost:5173,http://localhost:7100
+```
+
+`CORS_ORIGIN` es opcional; si no se define, se permiten los dos orígenes locales indicados. Para varios dominios, sepáralos con comas y sin espacios innecesarios.
+
+**No subas `.env` a Git.** Utiliza secretos propios y credenciales seguras fuera del entorno académico.
+
+## Base de datos
+
+Ejecuta `schema.sql` en MySQL. El archivo:
+
+1. Crea la base `andina_db` con codificación `utf8mb4`.
+2. Crea siete tablas: `usuarios`, `categorias`, `productos`, `clientes`, `pedidos`, `detalle_pedido` y `movimientos_inventario`.
+3. Define llaves primarias, foráneas y relaciones entre las entidades.
+4. Inserta datos académicos iniciales.
+
+Después puedes comprobar la conexión iniciando el servidor y consultando `/api/health`.
+
+## Ejecución
+
+### Desarrollo con recarga automática
+
+```bash
+npm run dev
+```
+
+### Ejecución normal
+
+```bash
+npm start
+```
+
+Direcciones locales:
+
+- API: `http://localhost:3000/api`
+- Estado y conexión MySQL: `http://localhost:3000/api/health`
+- Swagger UI: `http://localhost:3000/api/docs`
+
+## Autenticación académica
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Administrador | `admin@andina.com` | `andina2026` |
+| Vendedor | `vendedor@andina.com` | `andina2026` |
+
+El inicio de sesión se realiza con `POST /api/auth/login`. La respuesta incluye un JWT que el frontend envía como:
+
+```text
+Authorization: Bearer TOKEN
+```
+
+Las credenciales de demostración deben reemplazarse antes de un despliegue real.
+
+## Recursos principales
+
+| Recurso | Funciones |
+|---|---|
+| `/api/auth` | Inicio de sesión, validación y perfil del usuario. |
+| `/api/productos` | Consulta, búsqueda, creación y desactivación lógica. |
+| `/api/categorias` | Consulta de categorías del catálogo. |
+| `/api/clientes` | Consulta de clientes registrados. |
+| `/api/pedidos` | Listado, detalle, creación, cambio de estado y cancelación. |
+| `/api/inventario` | Movimientos de entrada o salida y alertas de existencias. |
+| `/api/reportes` | Indicadores y ventas agrupadas por fechas y categorías. |
+
+La especificación completa de parámetros, cuerpos y respuestas está disponible en Swagger UI.
+
+## Reglas de negocio y consistencia
+
+La creación de pedidos utiliza transacciones y bloqueo de filas con `FOR UPDATE`. El proceso valida cliente, productos y existencias; calcula los totales con los precios almacenados; registra cabecera y detalle; descuenta inventario; y crea los movimientos correspondientes.
+
+Si alguna operación falla, se ejecuta `rollback`. La cancelación de un pedido reintegra las cantidades y deja movimientos de entrada para conservar la trazabilidad.
+
+La API utiliza consultas parametrizadas y respuestas JSON uniformes. Los errores se clasifican con códigos como 400, 401, 403, 404, 409, 500 y 503 según el tipo de validación o fallo.
+
+## Comprobaciones
+
+Valida la sintaxis del servidor:
+
+```bash
+node --check src/server.js
+```
+
+Con MySQL configurado, verifica:
+
+```text
+GET http://localhost:3000/api/health
+```
+
+La integración de consulta fue comprobada con el frontend para autenticación, productos, pedidos, reportes y perfil. Las operaciones de escritura todavía requieren pruebas controladas de extremo a extremo, incluyendo creación y cancelación de pedidos, control de stock y reintegro de existencias.
+
+## Despliegue
+
+Para producción:
+
+- Ejecuta el servicio con `npm start` y un administrador de procesos persistente.
+- Configura credenciales MySQL y `JWT_SECRET` seguros.
+- Define `CORS_ORIGIN` con el dominio público del frontend.
+- Utiliza HTTPS, copias de seguridad y registros de ejecución.
+- No expongas archivos `.env` ni credenciales en el repositorio.

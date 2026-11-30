@@ -1,107 +1,172 @@
 # Comercializadora Andina S.A.S.
 
-### Sistema web para la gestión de inventarios y pedidos
+Sistema web académico para la gestión de productos, inventarios, pedidos y reportes de una comercializadora de papelería y útiles escolares.
 
-## Descripción del proyecto
+El proyecto integra un frontend desarrollado con React, una API REST construida con Node.js y Express, y una base de datos relacional MySQL. Forma parte de la asignatura **Electiva – Desarrollo de Aplicaciones Web** de la Corporación Universitaria Iberoamericana.
 
-Comercializadora Andina S.A.S. es un proyecto de desarrollo de software que tiene como propósito construir una aplicación web para facilitar la administración de inventarios, productos, ventas y pedidos de una empresa dedicada a la distribución de útiles escolares y artículos de papelería al por mayor y al detal.
+## Funcionalidades
 
-La aplicación busca centralizar la información comercial, optimizar los procesos administrativos y permitir que los usuarios consulten información actualizada de manera rápida, organizada y segura.
+- Autenticación mediante JSON Web Token y contraseñas cifradas con bcrypt.
+- Roles de administrador y vendedor.
+- Dashboard con indicadores obtenidos desde MySQL.
+- Consulta y búsqueda de productos y categorías.
+- Creación y desactivación de productos por parte del administrador.
+- Registro de movimientos de inventario y alertas de existencias bajas.
+- Consulta, registro y seguimiento de pedidos y sus detalles.
+- Cambio de estado y cancelación de pedidos con reintegro de existencias.
+- Reportes de ventas por fechas y categorías.
+- Consulta y actualización del perfil autenticado.
+- Documentación interactiva de la API con Swagger UI.
 
-Este proyecto se desarrolla como parte de la asignatura **Electiva – Desarrollo de Aplicaciones Web** de la Corporación Universitaria Iberoamericana.
+## Arquitectura
 
-## Objetivo general
+```text
+comercializadora-andina/
+├── backend/
+│   ├── src/
+│   │   ├── middleware/     # Autenticación y tratamiento de errores
+│   │   ├── routes/         # Recursos y endpoints de la API
+│   │   ├── utils/          # Validaciones
+│   │   ├── db.js           # Pool de conexiones MySQL
+│   │   ├── openapi.json    # Especificación OpenAPI
+│   │   └── server.js       # Configuración y arranque de Express
+│   ├── .env.example
+│   ├── package.json
+│   └── schema.sql          # Estructura y datos iniciales
+└── frontend/
+    ├── src/
+    │   ├── api/            # Cliente Axios e interceptores
+    │   ├── components/     # Componentes reutilizables
+    │   ├── context/        # Sesión compartida con Context API
+    │   ├── pages/          # Dashboard y vistas principales
+    │   ├── reducers/       # Estado del formulario de pedidos
+    │   └── utils/          # Formato y utilidades
+    ├── .env.example
+    └── package.json
+```
 
-Desarrollar una aplicación web que permita gestionar de manera centralizada los productos, inventarios y pedidos de la Comercializadora Andina S.A.S., mejorando el control de la información y facilitando la toma de decisiones.
+La comunicación se realiza mediante solicitudes HTTP con Axios y respuestas JSON. El backend valida los datos, aplica las reglas de negocio y ejecuta consultas parametrizadas. Las operaciones de pedidos e inventario utilizan transacciones para mantener la consistencia de la información.
 
-## Funcionalidades del sistema
+## Tecnologías
 
-El sistema contempla los siguientes módulos:
+- **Frontend:** React, Vite, JavaScript, React Router, Context API, Hooks, Axios, Bootstrap y CSS.
+- **Backend:** Node.js, Express, JWT, bcrypt y Swagger UI/OpenAPI.
+- **Base de datos:** MySQL y mysql2.
+- **Control de versiones:** Git y GitHub.
 
-- **Autenticación de usuarios:** acceso al sistema según los roles y permisos asignados.
-- **Gestión de productos:** registro, consulta, actualización y desactivación de productos.
-- **Control de inventarios:** seguimiento de entradas, salidas y existencias.
-- **Gestión de pedidos:** registro y seguimiento de pedidos de los clientes.
-- **Reportes:** consulta de información sobre ventas e inventarios.
-- **Alertas de inventario:** identificación de productos con existencias bajas.
+## Requisitos
 
-## Tecnologías utilizadas
+- Node.js 20 o superior.
+- npm.
+- MySQL 8 o superior.
+- Un cliente de MySQL para ejecutar `backend/schema.sql`.
 
-- **ReactJS**  Desarrollo de interfaces gráficas. 
-- **JavaScript**  Lenguaje de programación del frontend. 
-- **Bootstrap** Diseño y estilos de la aplicación. 
-- **Node.js** Entorno de ejecución del backend. 
-- **Express** Desarrollo de la API REST. 
-- **MySQL** Gestión y almacenamiento de datos.
-- **Axios** Comunicación HTTP entre frontend y backend.
-- **React Router** Administración de rutas y navegación.
-- **Swagger** Documentación de los servicios de la API REST.
-- **Git y GitHub** Control de versiones y almacenamiento del código.
+## Instalación y ejecución local
 
-## Instalación y ejecución
+### 1. Clonar el repositorio
 
-Para ejecutar el proyecto localmente se deben seguir estos pasos:
+```bash
+git clone https://github.com/JMLopezE/comercializadora-andina.git
+cd comercializadora-andina
+```
 
-**1. Clonar el repositorio**
+### 2. Configurar el backend
 
-git clone https://github.com/TU-USUARIO/comercializadora-andina.git
-
-**2. Ingresar a la carpeta del frontend**
-
-cd comercializadora-andina/frontend
-
-**3. Instalar las dependencias**
-
+```bash
+cd backend
 npm install
+Copy-Item .env.example .env
+```
 
-**4. Ejecutar la aplicación**
+Edita `backend/.env` y configura la contraseña local de MySQL y una clave JWT propia. No compartas ni subas este archivo a Git.
 
+Ejecuta `backend/schema.sql` en MySQL para crear la base `andina_db`, sus siete tablas y los datos académicos iniciales. Después inicia la API:
+
+```bash
 npm run dev
+```
 
-**5. Abrir en el navegador**
+Para producción se utiliza `npm start`.
 
-http://localhost:5173/
+### 3. Configurar el frontend
 
-## Usuarios del sistema
+Abre otra terminal:
 
-La aplicación contempla dos tipos principales de usuarios:
+```bash
+cd comercializadora-andina/frontend
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
 
-- **Administrador:** encargado de gestionar productos, inventarios, pedidos y reportes.
-- **Vendedor:** encargado de consultar productos, verificar existencias y registrar pedidos.
+El archivo `.env` debe contener:
 
-## Estado actual del proyecto
+```env
+VITE_API_BASE_URL=http://localhost:3000/api
+```
 
-El desarrollo se encuentra en construcción.
+### 4. Abrir la aplicación
 
-- [x] Creación del proyecto con React y Vite.
-- [x] Configuración de Bootstrap.
-- [x] Instalación de Axios y React Router.
-- [x] Diseño del panel principal.
-- [x] Configuración inicial de las rutas.
-- [ ] Desarrollo del módulo de productos.
-- [ ] Desarrollo del módulo de pedidos.
-- [ ] Implementación del backend con Node.js y Express.
-- [ ] Conexión con la base de datos MySQL.
-- [ ] Implementación de Context API y Hooks.
-- [ ] Documentación de la API REST con Swagger.
-- [ ] Pruebas y despliegue de la aplicación.
+- Aplicación web: `http://localhost:5173/`
+- Estado de la API: `http://localhost:3000/api/health`
+- Documentación Swagger: `http://localhost:3000/api/docs`
+
+El backend debe permanecer en ejecución mientras se utiliza el frontend.
+
+## Usuarios académicos de demostración
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Administrador | `admin@andina.com` | `andina2026` |
+| Vendedor | `vendedor@andina.com` | `andina2026` |
+
+Estas credenciales son exclusivamente para la demostración local y deben reemplazarse antes de una publicación real.
+
+## Comprobaciones
+
+### Backend
+
+```bash
+cd backend
+node --check src/server.js
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm run lint
+npm run build
+```
+
+Durante el desarrollo se verificaron el inicio de sesión, el Dashboard, la consulta y búsqueda de productos, el listado y detalle de pedidos, los reportes y el perfil con datos de MySQL. Las operaciones de escritura todavía requieren una prueba controlada de extremo a extremo.
+
+## Estado actual
+
+- [x] Proyecto frontend con React y Vite.
+- [x] API REST con Node.js y Express.
+- [x] Base de datos MySQL y relaciones entre siete tablas.
+- [x] Autenticación JWT y control por roles.
+- [x] Context API, Hooks y reducer para el estado de la interfaz.
+- [x] Conexión del frontend con la API mediante Axios.
+- [x] Dashboard, Productos, Pedidos, Reportes y Perfil conectados a datos reales.
+- [x] Documentación de la API con Swagger.
+- [x] Validación con ESLint y compilación de producción con Vite.
+- [ ] Pruebas controladas de creación, actualización y cancelación de registros.
+- [ ] Pruebas automatizadas de componentes e integración.
+- [ ] Despliegue en un entorno público de producción.
+
+## Seguridad y archivos excluidos
+
+No deben publicarse `node_modules`, `dist` ni archivos `.env`. Los ejemplos `.env.example` sí se incluyen porque no contienen credenciales reales. Para producción se deben configurar HTTPS, secretos seguros, copias de seguridad y los orígenes permitidos por CORS.
 
 ## Información académica
 
-**Institución:** Corporación Universitaria Iberoamericana.
+- **Institución:** Corporación Universitaria Iberoamericana.
+- **Facultad:** Ingeniería de Software.
+- **Asignatura:** Electiva – Desarrollo de Aplicaciones Web.
+- **Docente:** Diana Marcela Toquica Rodríguez.
+- **Integrantes:** Juan Felipe Cano Vargas, Nicolas Cueca Carpeta y Julia López.
+- **Versión:** 1.1 – Integración frontend/backend.
 
-**Facultad:** Ingeniería de Software.
-
-**Asignatura:** Electiva – Desarrollo de Aplicaciones Web.
-
-**Docente:** Diana Marcela Toquica Rodríguez.
-
-**Integrantes:**
-- Juan Felipe Cano Vargas.
-- Nicolas Cueca Carpeta.
-- Julia López.
-
-**Versión:** 1.0 – En desarrollo.
-
-
-*Proyecto académico orientado al desarrollo de soluciones web para la gestión empresarial.*
+Proyecto académico orientado al desarrollo de soluciones web para la gestión empresarial.
