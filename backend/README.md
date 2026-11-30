@@ -26,22 +26,22 @@ npm install
 Copy-Item .env.example .env
 ```
 
-Edita `.env` con tu configuración local:
+La configuración local se define en `.env`:
 
 ```env
 PORT=3000
 DB_HOST=localhost
 DB_PORT=3306
 DB_USER=root
-DB_PASSWORD=TU_CLAVE_MYSQL
+DB_PASSWORD=
 DB_NAME=andina_db
-JWT_SECRET=TU_CLAVE_SECRETA
+JWT_SECRET=
 CORS_ORIGIN=http://localhost:5173,http://localhost:7100
 ```
 
-`CORS_ORIGIN` es opcional; si no se define, se permiten los dos orígenes locales indicados. Para varios dominios, sepáralos con comas y sin espacios innecesarios.
+`CORS_ORIGIN` es opcional; si no se define, se permiten los dos orígenes locales indicados. Los dominios adicionales se separan con comas.
 
-**No subas `.env` a Git.** Utiliza secretos propios y credenciales seguras fuera del entorno académico.
+El archivo `.env` permanece fuera del control de versiones y las credenciales se gestionan como configuración privada del entorno.
 
 ## Base de datos
 
@@ -52,7 +52,7 @@ Ejecuta `schema.sql` en MySQL. El archivo:
 3. Define llaves primarias, foráneas y relaciones entre las entidades.
 4. Inserta datos académicos iniciales.
 
-Después puedes comprobar la conexión iniciando el servidor y consultando `/api/health`.
+La conexión se comprueba iniciando el servidor y consultando `/api/health`.
 
 ## Ejecución
 
@@ -87,7 +87,7 @@ El inicio de sesión se realiza con `POST /api/auth/login`. La respuesta incluye
 Authorization: Bearer TOKEN
 ```
 
-Las credenciales de demostración deben reemplazarse antes de un despliegue real.
+Estas credenciales corresponden a los datos académicos iniciales incluidos en `schema.sql`.
 
 ## Recursos principales
 
@@ -119,7 +119,7 @@ Valida la sintaxis del servidor:
 node --check src/server.js
 ```
 
-Con MySQL configurado, verifica:
+Con MySQL configurado, la comprobación se realiza mediante:
 
 ```text
 GET http://localhost:3000/api/health
@@ -131,8 +131,8 @@ La integración de consulta fue comprobada con el frontend para autenticación, 
 
 Para producción:
 
-- Ejecuta el servicio con `npm start` y un administrador de procesos persistente.
-- Configura credenciales MySQL y `JWT_SECRET` seguros.
-- Define `CORS_ORIGIN` con el dominio público del frontend.
-- Utiliza HTTPS, copias de seguridad y registros de ejecución.
-- No expongas archivos `.env` ni credenciales en el repositorio.
+- Servicio ejecutado con `npm start` y un administrador de procesos persistente.
+- Gestión segura de credenciales MySQL y de `JWT_SECRET`.
+- Configuración de `CORS_ORIGIN` con el dominio público del frontend.
+- Uso de HTTPS, copias de seguridad y registros de ejecución.
+- Exclusión de archivos `.env` y credenciales del repositorio.
