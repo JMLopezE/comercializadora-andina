@@ -17,7 +17,7 @@ Panel administrativo desarrollado con React y Vite. La interfaz consume la API R
 - Backend configurado y ejecutándose en `http://localhost:3000`.
 - Base de datos `andina_db` disponible.
 
-Consulta el README general o el README de `backend` para preparar esos componentes.
+La preparación de esos componentes se documenta en el README general y en el README de `backend`.
 
 ## Configuración
 
@@ -28,7 +28,7 @@ npm install
 Copy-Item .env.example .env
 ```
 
-Configura la dirección de la API en `.env`:
+La dirección de la API se define en `.env`:
 
 ```env
 VITE_API_BASE_URL=http://localhost:3000/api
@@ -42,7 +42,7 @@ Si la variable no está definida, el cliente utiliza esa misma dirección local 
 npm run dev
 ```
 
-Abre `http://localhost:5173/`. Para iniciar sesión puedes utilizar las credenciales académicas:
+La aplicación queda disponible en `http://localhost:5173/`. Las credenciales académicas incluidas son:
 
 | Rol | Correo | Contraseña |
 |---|---|---|
@@ -104,10 +104,10 @@ Las operaciones de escritura —crear productos o pedidos, modificar existencias
 
 ## Despliegue
 
-Antes de publicar, configura `VITE_API_BASE_URL` con la URL pública de la API y ejecuta:
+En un despliegue, `VITE_API_BASE_URL` contiene la URL pública de la API. La compilación se genera con:
 
 ```bash
 npm run build
 ```
 
-Publica el contenido de `dist/` en el servicio de alojamiento elegido. El backend debe permitir el dominio del frontend mediante `CORS_ORIGIN` y utilizar HTTPS en producción.
+El contenido de `dist/` corresponde a los archivos estáticos que se alojan en el servicio de publicación. El backend admite el dominio del frontend mediante `CORS_ORIGIN` y utiliza HTTPS en producción.

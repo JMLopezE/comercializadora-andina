@@ -78,7 +78,7 @@ npm install
 Copy-Item .env.example .env
 ```
 
-Edita `backend/.env` y configura la contraseña local de MySQL y una clave JWT propia. No compartas ni subas este archivo a Git.
+El archivo `backend/.env` contiene la configuración local de MySQL y de JWT y permanece fuera del control de versiones.
 
 Ejecuta `backend/schema.sql` en MySQL para crear la base `andina_db`, sus siete tablas y los datos académicos iniciales. Después inicia la API:
 
@@ -90,7 +90,7 @@ Para producción se utiliza `npm start`.
 
 ### 3. Configurar el frontend
 
-Abre otra terminal:
+En una segunda terminal:
 
 ```bash
 cd comercializadora-andina/frontend
@@ -120,7 +120,7 @@ El backend debe permanecer en ejecución mientras se utiliza el frontend.
 | Administrador | `admin@andina.com` | `andina2026` |
 | Vendedor | `vendedor@andina.com` | `andina2026` |
 
-Estas credenciales son exclusivamente para la demostración local y deben reemplazarse antes de una publicación real.
+Estas credenciales corresponden a los datos académicos iniciales incluidos en `backend/schema.sql`.
 
 ## Comprobaciones
 
@@ -158,7 +158,7 @@ Durante el desarrollo se verificaron el inicio de sesión, el Dashboard, la cons
 
 ## Seguridad y archivos excluidos
 
-No deben publicarse `node_modules`, `dist` ni archivos `.env`. Los ejemplos `.env.example` sí se incluyen porque no contienen credenciales reales. Para producción se deben configurar HTTPS, secretos seguros, copias de seguridad y los orígenes permitidos por CORS.
+`node_modules`, `dist` y los archivos `.env` permanecen fuera del control de versiones. Los ejemplos `.env.example` sí se incluyen porque no contienen credenciales reales. Un despliegue en producción contempla HTTPS, gestión segura de secretos, copias de seguridad y configuración de los orígenes permitidos por CORS.
 
 ## Información académica
 
