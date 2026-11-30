@@ -35,7 +35,8 @@ router.get('/resumen', async (req, res, next) => {
     const [ventasDia] = await pool.execute(
       `SELECT DATE_FORMAT(fecha, '%Y-%m-%d') AS fecha, SUM(total) AS total
        FROM pedidos WHERE estado <> 'cancelado' AND fecha BETWEEN ? AND ?
-       GROUP BY DATE(fecha) ORDER BY fecha`,
+       GROUP BY DATE_FORMAT(fecha, '%Y-%m-%d')
+       ORDER BY DATE_FORMAT(fecha, '%Y-%m-%d')`, 
       [desde, hasta],
     );
     const [ventasCategoria] = await pool.execute(
